@@ -38,6 +38,8 @@
         <resilience4j.version>2.2.0</resilience4j.version>
         <shedlock.version>6.3.0</shedlock.version>
         <spring-batch.version>5.2.2</spring-batch.version>
+        <freemarker.version>2.3.35</freemarker.version>
+        <openhtmltopdf.version>1.1.124</openhtmltopdf.version>
     </properties>
 
     <build>

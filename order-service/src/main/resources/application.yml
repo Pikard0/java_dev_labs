@@ -79,6 +79,10 @@ spring:
             threadCount: 3
 
 toy-store:
+  reporting:
+    export-directory: ${TOY_STORE_REPORT_EXPORT_DIRECTORY:./reports}
+    max-records: ${TOY_STORE_REPORT_MAX_RECORDS:1000}
+
   batch:
     import-directory: ${TOY_STORE_BATCH_IMPORT_DIRECTORY:./batch/imports}
     chunk-size: ${TOY_STORE_BATCH_CHUNK_SIZE:10}

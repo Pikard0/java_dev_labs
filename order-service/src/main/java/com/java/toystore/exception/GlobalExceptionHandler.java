@@ -2,6 +2,8 @@ package com.java.toystore.exception;
 
 import com.java.toystore.interservice.PriceLookupNotFoundException;
 import com.java.toystore.interservice.PriceLookupUnavailableException;
+import com.java.toystore.reporting.ReportGenerationException;
+import com.java.toystore.reporting.ReportLimitExceededException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -63,5 +65,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApplicationErrorResponse> handle(PriceLookupUnavailableException ex) {
         log.warn("Price lookup is unavailable: {}", ex.getMessage());
         return new ResponseEntity<>(new ApplicationErrorResponse(ex), HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @ExceptionHandler(ReportLimitExceededException.class)
+    public ResponseEntity<ApplicationErrorResponse> handle(ReportLimitExceededException ex) {
+        return new ResponseEntity<>(new ApplicationErrorResponse(ex), HttpStatus.UNPROCESSABLE_ENTITY);
+    }
+
+    @ExceptionHandler(ReportGenerationException.class)
+    public ResponseEntity<ApplicationErrorResponse> handle(ReportGenerationException ex) {
+        log.error("Report generation failed", ex);
+        return new ResponseEntity<>(new ApplicationErrorResponse("Не вдалося сформувати звіт"),
+                HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
