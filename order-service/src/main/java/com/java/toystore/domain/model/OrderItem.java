@@ -1,5 +1,7 @@
 package com.java.toystore.domain.model;
 
+import com.java.toystore.audit.AuditableEntity;
+import org.hibernate.envers.Audited;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -22,7 +24,8 @@ import java.math.BigDecimal;
 @Table(name = "order_items")
 @NoArgsConstructor
 @AllArgsConstructor
-public class OrderItem {
+@Audited
+public class OrderItem extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

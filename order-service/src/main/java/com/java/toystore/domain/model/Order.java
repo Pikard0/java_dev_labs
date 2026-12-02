@@ -1,5 +1,7 @@
 package com.java.toystore.domain.model;
 
+import com.java.toystore.audit.AuditableEntity;
+import org.hibernate.envers.Audited;
 import com.java.toystore.domain.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -18,7 +20,8 @@ import java.util.List;
 @Table(name = "orders")
 @NoArgsConstructor
 @AllArgsConstructor
-public class Order {
+@Audited
+public class Order extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,9 +39,6 @@ public class Order {
 
     @Column(name = "customer_username", nullable = false)
     private String customerUsername;
-
-    @Column(name = "created_at", nullable = false)
-    private OffsetDateTime createdAt;
 
     public void addItem(OrderItem item) {
         items.add(item);

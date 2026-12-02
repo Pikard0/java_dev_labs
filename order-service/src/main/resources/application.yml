@@ -9,6 +9,12 @@ spring:
   application:
     name: toy-store-service
 
+  batch:
+    jdbc:
+      initialize-schema: never
+    job:
+      enabled: false
+
   rabbitmq:
     host: ${TOY_STORE_RABBITMQ_HOST:localhost}
     port: ${TOY_STORE_RABBITMQ_PORT:5672}
@@ -73,6 +79,11 @@ spring:
             threadCount: 3
 
 toy-store:
+  batch:
+    import-directory: ${TOY_STORE_BATCH_IMPORT_DIRECTORY:./batch/imports}
+    chunk-size: ${TOY_STORE_BATCH_CHUNK_SIZE:10}
+    skip-limit: ${TOY_STORE_BATCH_SKIP_LIMIT:20}
+
   maintenance:
     interval-ms: ${TOY_STORE_MAINTENANCE_INTERVAL_MS:60000}
     lock-at-most: ${TOY_STORE_MAINTENANCE_LOCK_AT_MOST:PT5M}

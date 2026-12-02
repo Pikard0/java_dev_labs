@@ -8,4 +8,6 @@ import java.util.List;
 public interface ToyRepository extends JpaRepository<Toy, Integer> {
 
     List<Toy> findByStockLessThanEqualOrderByStockAsc(int stock);
+
+    java.util.Optional<Toy> findBySku(String sku);
 }

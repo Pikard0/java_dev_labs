@@ -1,5 +1,8 @@
 package com.java.toystore.domain.model;
 
+import com.java.toystore.audit.AuditableEntity;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -18,7 +21,8 @@ import java.math.BigDecimal;
 @Table(name = "toys")
 @NoArgsConstructor
 @AllArgsConstructor
-public class Toy {
+@Audited
+public class Toy extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,6 +47,7 @@ public class Toy {
     private BigDecimal price;
 
     @Column(nullable = false)
+    @NotAudited
     private int stock;
 
 }
