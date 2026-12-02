@@ -7,6 +7,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
@@ -55,8 +56,7 @@ public class InterserviceClientConfiguration {
     }
 
     @Bean
-    @Primary
-    public PriceLookup priceLookup(
+    public PriceLookup selectedPriceLookup(
             InterserviceProperties properties,
             RestPriceLookupAdapter restAdapter,
             GrpcPriceLookupAdapter grpcAdapter) {
@@ -66,5 +66,11 @@ public class InterserviceClientConfiguration {
             default -> throw new IllegalStateException(
                     "Unsupported toy-store.interservice.adapter: " + properties.getAdapter());
         };
+    }
+
+    @Bean
+    @Primary
+    public PriceLookup priceLookup(@Qualifier("selectedPriceLookup") PriceLookup selectedPriceLookup) {
+        return new ResilientPriceLookupDecorator(selectedPriceLookup);
     }
 }

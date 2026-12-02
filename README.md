@@ -85,3 +85,19 @@ ProcessedOrderEventStore використовує eventId як ключ. Мет�
 Для перевірки додано тести RestPriceLookupAdapterTest, GrpcPriceLookupAdapterTest та InterserviceClientConfigurationTest. Вони перевіряють нормальне отримання ціни, перетворення NOT_FOUND, відмову з’єднання, використання gRPC deadline, вибір обох адаптерів і відмову від невідомої конфігурації. CatalogControllerTest додатково перевіряє REST endpoint ціни, а GlobalExceptionHandlerTest перевіряє відповіді 404 і 503.
 
 Після змін виконано mvn test. Усі тести order-service і catalog-service завершилися без failures та errors. Окремо перевірено компіляцію protobuf і gRPC-коду під час Maven-збірки. У результаті два сервіси мають один спільний порт для отримання ціни, дві взаємозамінні реалізації клієнта, контроль часу очікування, єдиний формат помилок і конфігурацію для локального запуску та Docker.
+
+Звіт до лабораторної роботи 10
+
+У цій лабораторній роботі до магазину іграшок додано захист від тимчасових збоїв між сервісами, повторних запитів і паралельного виконання запланованої задачі на кількох інстансах.
+
+Для взаємодії з catalog-service створено ResilientPriceLookupDecorator, який реалізує той самий інтерфейс PriceLookup, що й попередні REST та gRPC адаптери. Контролер не знає про retry, circuit breaker або fallback. У конфігурації через Resilience4j задано максимальну кількість спроб, паузу між спробами, розмір sliding window, поріг помилок, час відкритого стану та кількість пробних викликів у half-open стані.
+
+Повторні спроби виконуються лише для PriceLookupUnavailableException, тобто для тимчасової недоступності catalog-service, timeout або deadline. PriceLookupNotFoundException ігнорується retry та circuit breaker, тому відсутня іграшка не створює зайві повторні виклики. Після переходу circuit breaker у відкритий стан виклик не доходить до catalog-service, а fallback повертає власний PriceLookupUnavailableException. GlobalExceptionHandler перетворює його на HTTP 503.
+
+Усі числові та часові параметри resilience винесені до application.yml і можуть бути змінені змінними середовища. Для локального запуску залишені значення за замовчуванням, а для Docker задані окремі змінні у compose.yaml. У логах Resilience4j може показувати повторні виклики та перехід circuit breaker між станами.
+
+Для ідемпотентності використано вже наявний POST /api/orders. Контролер приймає необов’язковий header Idempotency-Key. IdempotencyService зберігає відповідь у зв’язці username і ключ. Повторний запит того самого користувача з тим самим ключем повертає збережену OrderResponse і не викликає OrderService повторно. Такий самий ключ іншого користувача є окремим запитом. Якщо перше виконання завершилося винятком, відповідь не зберігається, тому клієнт може повторити запит.
+
+Для захисту запланованої задачі додано ShedLock. MaintenanceScheduledTask містить один Scheduled-метод і SchedulerLock з іменем toy-store-maintenance. LockProvider використовує JdbcTemplate і час бази даних. Таблиця shedlock додається Liquibase-зміною. Якщо два інстанси запущені одночасно, тільки один отримує запис блокування і виконує задачу, другий пропускає цей запуск. Параметри interval, lock-at-most і lock-at-least винесені в application.yml.
+
+Перевірено ResilientPriceLookupDecoratorTest, який підтверджує наявність retry та circuit breaker на декораторі, IdempotencyServiceTest для однакового ключа, різних користувачів і невдалого першого запиту, а також MaintenanceScheduledTaskTest для Scheduled і ShedLock-анотацій. Після змін виконано Maven-тести: 121 тест, 0 failures і 0 errors. Збірка також перевіряє компіляцію обох сервісів та Liquibase-ресурсів.

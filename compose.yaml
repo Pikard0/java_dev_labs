@@ -42,6 +42,8 @@ services:
       TOY_STORE_CATALOG_REST_URL: http://catalog-service:8082
       TOY_STORE_CATALOG_GRPC_HOST: catalog-service
       TOY_STORE_CATALOG_GRPC_PORT: 9091
+      TOY_STORE_PRICE_RETRY_MAX_ATTEMPTS: 3
+      TOY_STORE_PRICE_CB_WINDOW_SIZE: 10
       SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/toy_store
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/course-realm
       SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/course-realm

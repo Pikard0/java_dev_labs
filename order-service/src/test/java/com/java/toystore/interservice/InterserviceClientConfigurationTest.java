@@ -16,7 +16,7 @@ class InterserviceClientConfigurationTest {
         RestPriceLookupAdapter rest = mock(RestPriceLookupAdapter.class);
         GrpcPriceLookupAdapter grpc = mock(GrpcPriceLookupAdapter.class);
 
-        assertThat(new InterserviceClientConfiguration().priceLookup(properties, rest, grpc)).isSameAs(rest);
+        assertThat(new InterserviceClientConfiguration().selectedPriceLookup(properties, rest, grpc)).isSameAs(rest);
     }
 
     @Test
@@ -26,7 +26,7 @@ class InterserviceClientConfigurationTest {
         RestPriceLookupAdapter rest = mock(RestPriceLookupAdapter.class);
         GrpcPriceLookupAdapter grpc = mock(GrpcPriceLookupAdapter.class);
 
-        assertThat(new InterserviceClientConfiguration().priceLookup(properties, rest, grpc)).isSameAs(grpc);
+        assertThat(new InterserviceClientConfiguration().selectedPriceLookup(properties, rest, grpc)).isSameAs(grpc);
     }
 
     @Test
@@ -34,7 +34,7 @@ class InterserviceClientConfigurationTest {
         InterserviceProperties properties = new InterserviceProperties();
         properties.setAdapter("soap");
 
-        assertThatThrownBy(() -> new InterserviceClientConfiguration().priceLookup(
+        assertThatThrownBy(() -> new InterserviceClientConfiguration().selectedPriceLookup(
                 properties, mock(RestPriceLookupAdapter.class), mock(GrpcPriceLookupAdapter.class)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Unsupported");

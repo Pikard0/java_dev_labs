@@ -35,6 +35,8 @@
         <grpc.version>1.68.1</grpc.version>
         <protobuf.version>4.28.3</protobuf.version>
         <protobuf.maven.plugin.version>0.6.1</protobuf.maven.plugin.version>
+        <resilience4j.version>2.2.0</resilience4j.version>
+        <shedlock.version>6.3.0</shedlock.version>
     </properties>
 
     <build>

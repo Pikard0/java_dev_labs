@@ -8,6 +8,7 @@ import com.java.toystore.security.CurrentUser;
 import com.java.toystore.validation.AdminEndpoint;
 import com.java.toystore.web.CurrentUserParam;
 import com.java.toystore.service.OrderService;
+import com.java.toystore.idempotency.IdempotencyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,15 +19,30 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
-@RequiredArgsConstructor
 public class OrderController {
 
     private final OrderService orderService;
+    private final IdempotencyService idempotencyService;
+
+    public OrderController(OrderService orderService) {
+        this(orderService, new IdempotencyService());
+    }
+
+    public OrderController(OrderService orderService, IdempotencyService idempotencyService) {
+        this.orderService = orderService;
+        this.idempotencyService = idempotencyService;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse placeOrder(@Valid @RequestBody PlaceOrderRequest request,
-                                     @CurrentUserParam CurrentUser user) {
+                                     @CurrentUserParam CurrentUser user,
+                                     @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+        return idempotencyService.execute(
+                user.username(), idempotencyKey, () -> orderService.placeOrder(user.username(), request));
+    }
+
+    public OrderResponse placeOrder(PlaceOrderRequest request, CurrentUser user) {
         return orderService.placeOrder(user.username(), request);
     }
 

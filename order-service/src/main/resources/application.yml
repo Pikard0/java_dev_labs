@@ -73,6 +73,11 @@ spring:
             threadCount: 3
 
 toy-store:
+  maintenance:
+    interval-ms: ${TOY_STORE_MAINTENANCE_INTERVAL_MS:60000}
+    lock-at-most: ${TOY_STORE_MAINTENANCE_LOCK_AT_MOST:PT5M}
+    lock-at-least: ${TOY_STORE_MAINTENANCE_LOCK_AT_LEAST:PT1S}
+
   interservice:
     adapter: ${TOY_STORE_INTERSERVICE_ADAPTER:rest}
     rest-base-url: ${TOY_STORE_CATALOG_REST_URL:http://localhost:8082}
@@ -81,6 +86,30 @@ toy-store:
     http-connect-timeout-millis: ${TOY_STORE_HTTP_CONNECT_TIMEOUT_MILLIS:500}
     http-read-timeout-millis: ${TOY_STORE_HTTP_READ_TIMEOUT_MILLIS:1000}
     grpc-deadline-millis: ${TOY_STORE_GRPC_DEADLINE_MILLIS:1000}
+
+resilience4j:
+  retry:
+    instances:
+      catalogPriceLookup:
+        max-attempts: ${TOY_STORE_PRICE_RETRY_MAX_ATTEMPTS:3}
+        wait-duration: ${TOY_STORE_PRICE_RETRY_WAIT:200ms}
+        retry-exceptions:
+          - com.java.toystore.interservice.PriceLookupUnavailableException
+        ignore-exceptions:
+          - com.java.toystore.interservice.PriceLookupNotFoundException
+  circuitbreaker:
+    instances:
+      catalogPriceLookup:
+        failure-rate-threshold: ${TOY_STORE_PRICE_CB_FAILURE_RATE:50}
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${TOY_STORE_PRICE_CB_WINDOW_SIZE:10}
+        minimum-number-of-calls: ${TOY_STORE_PRICE_CB_MIN_CALLS:5}
+        wait-duration-in-open-state: ${TOY_STORE_PRICE_CB_OPEN_WAIT:10s}
+        permitted-number-of-calls-in-half-open-state: ${TOY_STORE_PRICE_CB_HALF_OPEN_CALLS:2}
+        record-exceptions:
+          - com.java.toystore.interservice.PriceLookupUnavailableException
+        ignore-exceptions:
+          - com.java.toystore.interservice.PriceLookupNotFoundException
 
   messaging:
     exchange: ${TOY_STORE_MESSAGING_EXCHANGE:toy-store.order-events}

@@ -7,5 +7,6 @@
 
     <include file="db/changelog/001-initial-data.xml" relativeToChangelogFile="false"/>
     <include file="db/changelog/002-quartz-schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/003-shedlock.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
