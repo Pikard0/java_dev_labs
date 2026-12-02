@@ -12,6 +12,10 @@ spring:
     password: ${TOY_STORE_RABBITMQ_PASSWORD:guest}
 
 toy-store:
+  interservice:
+    grpc:
+      port: ${TOY_STORE_INTERSERVICE_GRPC_PORT:9091}
+
   messaging:
     exchange: ${TOY_STORE_MESSAGING_EXCHANGE:toy-store.order-events}
     order-placed-routing-key: ${TOY_STORE_ORDER_PLACED_ROUTING_KEY:order.placed}

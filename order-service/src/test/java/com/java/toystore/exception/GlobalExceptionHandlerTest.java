@@ -5,6 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.security.access.AccessDeniedException;
+import com.java.toystore.interservice.PriceLookupNotFoundException;
+import com.java.toystore.interservice.PriceLookupUnavailableException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -74,5 +76,23 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, response.getStatusCode());
         assertNotNull(response.getBody());
         assertThat(response.getBody().getMessage()).contains("Please try again later");
+    }
+
+    @Test
+    void handlesPriceLookupNotFound_asNotFound() {
+        ResponseEntity<ApplicationErrorResponse> response =
+                handler.handle(new PriceLookupNotFoundException(9));
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertThat(response.getBody().getMessage()).contains("Price was not found");
+    }
+
+    @Test
+    void handlesPriceLookupUnavailable_asServiceUnavailable() {
+        ResponseEntity<ApplicationErrorResponse> response =
+                handler.handle(new PriceLookupUnavailableException("catalog is down", new RuntimeException()));
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, response.getStatusCode());
+        assertThat(response.getBody().getMessage()).isEqualTo("catalog is down");
     }
 }

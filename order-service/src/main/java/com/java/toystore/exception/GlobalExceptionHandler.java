@@ -1,5 +1,7 @@
 package com.java.toystore.exception;
 
+import com.java.toystore.interservice.PriceLookupNotFoundException;
+import com.java.toystore.interservice.PriceLookupUnavailableException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,5 +51,17 @@ public class GlobalExceptionHandler {
                 new ApplicationErrorResponse("Async processing is busy. Please try again later."),
                 HttpStatus.SERVICE_UNAVAILABLE
         );
+    }
+
+    @ExceptionHandler(PriceLookupNotFoundException.class)
+    public ResponseEntity<ApplicationErrorResponse> handle(PriceLookupNotFoundException ex) {
+        log.warn("Price lookup returned not found: {}", ex.getMessage());
+        return new ResponseEntity<>(new ApplicationErrorResponse(ex), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(PriceLookupUnavailableException.class)
+    public ResponseEntity<ApplicationErrorResponse> handle(PriceLookupUnavailableException ex) {
+        log.warn("Price lookup is unavailable: {}", ex.getMessage());
+        return new ResponseEntity<>(new ApplicationErrorResponse(ex), HttpStatus.SERVICE_UNAVAILABLE);
     }
 }

@@ -38,6 +38,10 @@ services:
       context: ./order-service
     environment:
       TOY_STORE_RABBITMQ_HOST: rabbitmq
+      TOY_STORE_INTERSERVICE_ADAPTER: rest
+      TOY_STORE_CATALOG_REST_URL: http://catalog-service:8082
+      TOY_STORE_CATALOG_GRPC_HOST: catalog-service
+      TOY_STORE_CATALOG_GRPC_PORT: 9091
       SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/toy_store
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/course-realm
       SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/course-realm
@@ -54,10 +58,12 @@ services:
       context: ./catalog-service
     environment:
       TOY_STORE_RABBITMQ_HOST: rabbitmq
+      TOY_STORE_INTERSERVICE_GRPC_PORT: 9091
     depends_on:
       - rabbitmq
     ports:
       - "8082:8082"
+      - "9091:9091"
 
 volumes:
   toy-store-data:

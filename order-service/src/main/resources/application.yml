@@ -73,6 +73,15 @@ spring:
             threadCount: 3
 
 toy-store:
+  interservice:
+    adapter: ${TOY_STORE_INTERSERVICE_ADAPTER:rest}
+    rest-base-url: ${TOY_STORE_CATALOG_REST_URL:http://localhost:8082}
+    grpc-host: ${TOY_STORE_CATALOG_GRPC_HOST:localhost}
+    grpc-port: ${TOY_STORE_CATALOG_GRPC_PORT:9091}
+    http-connect-timeout-millis: ${TOY_STORE_HTTP_CONNECT_TIMEOUT_MILLIS:500}
+    http-read-timeout-millis: ${TOY_STORE_HTTP_READ_TIMEOUT_MILLIS:1000}
+    grpc-deadline-millis: ${TOY_STORE_GRPC_DEADLINE_MILLIS:1000}
+
   messaging:
     exchange: ${TOY_STORE_MESSAGING_EXCHANGE:toy-store.order-events}
     order-placed-routing-key: ${TOY_STORE_ORDER_PLACED_ROUTING_KEY:order.placed}

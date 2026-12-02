@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option java_package = "com.java.toystore.contracts.price";
+option java_multiple_files = true;
+
+package toy.store.price;
+
+message GetToyPriceRequest {
+  int32 toy_id = 1;
+}
+
+message GetToyPriceResponse {
+  int32 toy_id = 1;
+  string sku = 2;
+  string name = 3;
+  string currency = 4;
+  int64 price_minor = 5;
+}
+
+service PriceLookupService {
+  rpc GetToyPrice(GetToyPriceRequest) returns (GetToyPriceResponse);
+}
